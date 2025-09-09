@@ -3,10 +3,10 @@ import { User, Phone, Mail, MapPin, CreditCard } from 'lucide-react';
 
 interface FormStep1Data {
   nom: string;
+  prenom: string;
   telephone: string;
   email: string;
-  localite: string;
-  numeroCNI: string;
+  adresseComplete: string;
 }
 
 interface FormStep1Props {
@@ -23,7 +23,7 @@ export default function FormStep1({ data, onChange, onNext }: FormStep1Props) {
   };
 
   const isFormValid = () => {
-    return data.nom && data.email && data.numeroCNI && data.localite;
+    return data.nom && data.prenom && data.telephone && data.email && data.adresseComplete;
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -42,7 +42,7 @@ export default function FormStep1({ data, onChange, onNext }: FormStep1Props) {
           <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
           <input
             type="text"
-            placeholder="Nom complet*"
+            placeholder="Nom*"
             value={data.nom}
             onChange={(e) => handleInputChange('nom', e.target.value)}
             onFocus={() => setFocusedField('nom')}
@@ -55,17 +55,34 @@ export default function FormStep1({ data, onChange, onNext }: FormStep1Props) {
         </div>
 
         <div className="relative">
+          <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+          <input
+            type="text"
+            placeholder="Prénom*"
+            value={data.prenom}
+            onChange={(e) => handleInputChange('prenom', e.target.value)}
+            onFocus={() => setFocusedField('prenom')}
+            onBlur={() => setFocusedField(null)}
+            className={`w-full pl-10 pr-4 py-3 border-2 rounded-lg focus:outline-none transition-colors
+              ${focusedField === 'prenom' || data.prenom ? 'border-green-500' : 'border-gray-300'}
+            `}
+            required
+          />
+        </div>
+
+        <div className="relative">
           <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
           <input
             type="tel"
-            placeholder="Numéro de téléphone"
+            placeholder="Numéro de téléphone*"
             value={data.telephone}
             onChange={(e) => handleInputChange('telephone', e.target.value)}
             onFocus={() => setFocusedField('telephone')}
             onBlur={() => setFocusedField(null)}
             className={`w-full pl-10 pr-4 py-3 border-2 rounded-lg focus:outline-none transition-colors
-              ${focusedField === 'telephone' ? 'border-green-500' : 'border-gray-300'}
+              ${focusedField === 'telephone' || data.telephone ? 'border-green-500' : 'border-gray-300'}
             `}
+            required
           />
         </div>
 
@@ -86,43 +103,15 @@ export default function FormStep1({ data, onChange, onNext }: FormStep1Props) {
         </div>
 
         <div className="relative">
-          <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-          <select
-            value={data.localite}
-            onChange={(e) => handleInputChange('localite', e.target.value)}
-            onFocus={() => setFocusedField('localite')}
+          <MapPin className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+          <textarea
+            placeholder="Adresse complète*"
+            value={data.adresseComplete}
+            onChange={(e) => handleInputChange('adresseComplete', e.target.value)}
+            onFocus={() => setFocusedField('adresseComplete')}
             onBlur={() => setFocusedField(null)}
-            aria-label="Localité / Région"
-            className={`w-full pl-10 pr-4 py-3 border-2 rounded-lg focus:outline-none transition-colors appearance-none bg-white
-              ${focusedField === 'localite' || data.localite ? 'border-green-500' : 'border-gray-300'}
-            `}
-            required
-          >
-            <option value="">Localité / Région</option>
-            <option value="centre">Centre</option>
-            <option value="littoral">Littoral</option>
-            <option value="ouest">Ouest</option>
-            <option value="nord">Nord</option>
-            <option value="extrême-nord">Extrême-Nord</option>
-            <option value="adamaoua">Adamaoua</option>
-            <option value="est">Est</option>
-            <option value="nord-ouest">Nord-Ouest</option>
-            <option value="sud-ouest">Sud-Ouest</option>
-            <option value="sud">Sud</option>
-          </select>
-        </div>
-
-        <div className="relative">
-          <CreditCard className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-          <input
-            type="text"
-            placeholder="Numéro CNI*"
-            value={data.numeroCNI}
-            onChange={(e) => handleInputChange('numeroCNI', e.target.value)}
-            onFocus={() => setFocusedField('numeroCNI')}
-            onBlur={() => setFocusedField(null)}
-            className={`w-full pl-10 pr-4 py-3 border-2 rounded-lg focus:outline-none transition-colors
-              ${focusedField === 'numeroCNI' || data.numeroCNI ? 'border-green-500' : 'border-gray-300'}
+            className={`w-full pl-10 pr-4 py-3 border-2 rounded-lg focus:outline-none transition-colors resize-none h-20
+              ${focusedField === 'adresseComplete' || data.adresseComplete ? 'border-green-500' : 'border-gray-300'}
             `}
             required
           />

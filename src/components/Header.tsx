@@ -22,7 +22,7 @@ const Header: React.FC<HeaderProps> = ({
   onProcedureClick
 }) => {
   const procedures = [
-    'Suivi des opérations de Certification des semences et plants',
+    'Obtenir un laisser passer pour le commerce du bétail',
     'Procédure de soumission du dossier de Certification des appareils de traitements phytosanitaires',
     'Procédure de soumission du dossier d\'homologation (d\'autorisation de mise sur le marché) des engrais et fertilisants',
     'Demande de financement pour construction ou réhabilitation des infrastructures ou des routes communales',
@@ -95,7 +95,7 @@ const Header: React.FC<HeaderProps> = ({
                   <div className="absolute top-full left-0 mt-1 w-96 bg-white border border-gray-200 rounded-md shadow-lg z-50">
                     <div className="p-4">
                       <div className="border-l-4 border-blue-500 pl-4 mb-4">
-                        <h3 className="font-medium text-blue-600">Suivi des opérations de Certification des semences et plants</h3>
+                        <h3 className="font-medium text-blue-600">Obtenir un laisser passer pour le commerce du bétail</h3>
                       </div>
                       <div className="space-y-3">
                         {procedures.slice(1).map((procedure, index) => (

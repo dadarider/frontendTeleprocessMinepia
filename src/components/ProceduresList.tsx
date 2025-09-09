@@ -16,7 +16,7 @@ interface ProceduresListProps {
 const procedures: Procedure[] = [
   {
     id: '1',
-    title: 'Suivi des opérations de Certification des semences et plants',
+    title: 'Obtenir un laisser passer pour le commerce du bétail',
     icon: '📄'
   },
   {

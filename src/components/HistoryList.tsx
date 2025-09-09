@@ -20,7 +20,7 @@ interface HistoryListProps {
 const historyItems: HistoryItem[] = [
   {
     id: '1',
-    title: 'Suivi des opérations de Certification des semences et plants',
+    title: 'Obtenir un laisser passer pour le commerce du bétail',
     date: '08/08/2025',
     time: '11:45',
     status: 'action-required',
@@ -28,7 +28,7 @@ const historyItems: HistoryItem[] = [
   },
   {
     id: '2',
-    title: 'Suivi des opérations de Certification des semences et plants',
+    title: 'Obtenir un laisser passer pour le commerce du bétail',
     date: '08/08/2025',
     time: '11:45',
     status: 'in-progress',
@@ -36,7 +36,7 @@ const historyItems: HistoryItem[] = [
   },
   {
     id: '3',
-    title: 'Suivi des opérations de Certification des semences et plants',
+    title: 'Obtenir un laisser passer pour le commerce du bétail',
     date: '09/07/2025',
     time: '16:41',
     status: 'validated',
@@ -45,7 +45,7 @@ const historyItems: HistoryItem[] = [
   },
   {
     id: '4',
-    title: 'Suivi des opérations de Certification des semences et plants',
+    title: 'Obtenir un laisser passer pour le commerce du bétail',
     date: '08/08/2025',
     time: '11:45',
     status: 'action-required',
