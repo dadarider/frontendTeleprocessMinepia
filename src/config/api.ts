@@ -8,6 +8,8 @@ export const API_CONFIG = {
     CREATE_LAISSEZ_PASSER: '/api/laissez_passer/create',
     GET_LAISSEZ_PASSER: '/api/laissez_passer',
     LIST_LAISSEZ_PASSER: '/api/laissez_passer/list',
+    CREATE_PERMIS_PECHE: '/api/permis_peche/create',
+    GET_PERMIS_PECHE: '/api/permis_peche',
   },
   
   // Configuration des timeouts

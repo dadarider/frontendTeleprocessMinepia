@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Upload, FileText, X } from 'lucide-react';
+import { Upload, FileText, X, CheckCircle } from 'lucide-react';
 
 interface TranshumanceStep3Data {
   demande_timbree: File | null;
@@ -18,32 +18,93 @@ interface TranshumanceStep3Props {
 }
 
 export default function TranshumanceStep3({ data, onChange, onNext, onPrevious }: TranshumanceStep3Props) {
-  const [draggedOver, setDraggedOver] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState<string | null>(null);
 
-  const documents = [
-    { key: 'demande_timbree', label: 'Demande timbrée', required: true },
-    { key: 'photocopie_cni_proprietaire', label: 'CNI du propriétaire', required: true },
-    { key: 'photocopie_cni_berger', label: 'CNI du berger', required: true },
-    { key: 'certificat_sanitaire', label: 'Certificat sanitaire', required: true },
-    { key: 'laisser_passer_sanitaire', label: 'Laisser passer sanitaire', required: true },
-    { key: 'recu_paiement_taxe', label: 'Reçu de paiement de taxe', required: true }
-  ];
-
-  const handleFileChange = (key: string, file: File | null) => {
-    onChange({ ...data, [key]: file });
+  const handleFileUpload = (field: keyof TranshumanceStep3Data, file: File) => {
+    onChange({ ...data, [field]: file });
   };
 
-  const handleDrop = (e: React.DragEvent, key: string) => {
+  const handleFileRemove = (field: keyof TranshumanceStep3Data) => {
+    onChange({ ...data, [field]: null });
+  };
+
+  const handleDrop = (e: React.DragEvent, field: keyof TranshumanceStep3Data) => {
     e.preventDefault();
-    setDraggedOver(null);
-    const files = Array.from(e.dataTransfer.files);
+    setDragOver(null);
+    const files = e.dataTransfer.files;
     if (files.length > 0) {
-      handleFileChange(key, files[0]);
+      handleFileUpload(field, files[0]);
     }
   };
 
   const isFormValid = () => {
-    return documents.every(doc => !doc.required || data[doc.key as keyof TranshumanceStep3Data]);
+    return data.demande_timbree && data.photocopie_cni_proprietaire && data.photocopie_cni_berger && 
+           data.certificat_sanitaire && data.laisser_passer_sanitaire && data.recu_paiement_taxe;
+  };
+
+  const FileUploadField = ({ 
+    field, 
+    label 
+  }: { 
+    field: keyof TranshumanceStep3Data; 
+    label: string;
+  }) => {
+    const file = data[field];
+
+    return (
+      <div className="space-y-2">
+        <label className="block text-sm font-medium text-gray-700">
+          {label} <span className="text-red-500">*</span>
+        </label>
+        
+        {!file ? (
+          <div
+            className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer
+              ${dragOver === field ? 'border-green-500 bg-green-50' : 'border-gray-300 hover:border-gray-400'}
+            `}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragOver(field);
+            }}
+            onDragLeave={() => setDragOver(null)}
+            onDrop={(e) => handleDrop(e, field)}
+            onClick={() => {
+              const input = document.createElement('input');
+              input.type = 'file';
+              input.accept = '.pdf,.jpg,.jpeg,.png';
+              input.onchange = (e) => {
+                const file = (e.target as HTMLInputElement).files?.[0];
+                if (file) handleFileUpload(field, file);
+              };
+              input.click();
+            }}
+          >
+            <Upload className="mx-auto h-8 w-8 text-gray-400 mb-2" />
+            <p className="text-sm text-gray-600">
+              Cliquez ou glissez-déposez votre fichier
+            </p>
+            <p className="text-xs text-gray-500 mt-1">
+              PDF, JPG, PNG (max 10MB)
+            </p>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg">
+            <div className="flex items-center space-x-2">
+              <CheckCircle className="h-5 w-5 text-green-600" />
+              <FileText className="h-5 w-5 text-gray-600" />
+              <span className="text-sm text-gray-700 truncate">{file.name}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleFileRemove(field)}
+              className="text-red-500 hover:text-red-700"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+      </div>
+    );
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -58,74 +119,19 @@ export default function TranshumanceStep3({ data, onChange, onNext, onPrevious }
       <h2 className="text-xl font-semibold text-gray-800 mb-6">Documents requis</h2>
       
       <form onSubmit={handleSubmit} className="space-y-6">
-        {documents.map((doc) => {
-          const file = data[doc.key as keyof TranshumanceStep3Data] as File | null;
-          
-          return (
-            <div key={doc.key} className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">
-                {doc.label} {doc.required && <span className="text-red-500">*</span>}
-              </label>
-              
-              <div
-                onDrop={(e) => handleDrop(e, doc.key)}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDraggedOver(doc.key);
-                }}
-                onDragLeave={() => setDraggedOver(null)}
-                className={`border-2 border-dashed rounded-lg p-4 text-center transition-colors
-                  ${draggedOver === doc.key ? 'border-green-500 bg-green-50' : 'border-gray-300'}
-                  ${file ? 'border-green-500 bg-green-50' : ''}
-                `}
-              >
-                {file ? (
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <FileText className="w-5 h-5 text-green-600" />
-                      <span className="text-sm text-gray-700">{file.name}</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleFileChange(doc.key, null)}
-                      className="text-red-500 hover:text-red-700"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                ) : (
-                  <div>
-                    <Upload className="mx-auto h-8 w-8 text-gray-400 mb-2" />
-                    <p className="text-sm text-gray-600">
-                      Glissez-déposez votre fichier ici ou{' '}
-                      <label className="text-blue-600 hover:text-blue-700 cursor-pointer">
-                        parcourez
-                        <input
-                          type="file"
-                          className="hidden"
-                          accept=".pdf,.jpg,.jpeg,.png"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0] || null;
-                            handleFileChange(doc.key, file);
-                          }}
-                        />
-                      </label>
-                    </p>
-                    <p className="text-xs text-gray-500 mt-1">PDF, JPG, PNG (max 10MB)</p>
-                  </div>
-                )}
-              </div>
-            </div>
-          );
-        })}
+        <FileUploadField field="demande_timbree" label="Demande timbrée" />
+        <FileUploadField field="photocopie_cni_proprietaire" label="CNI du propriétaire" />
+        <FileUploadField field="photocopie_cni_berger" label="CNI du berger" />
+        <FileUploadField field="certificat_sanitaire" label="Certificat sanitaire" />
+        <FileUploadField field="laisser_passer_sanitaire" label="Laisser passer sanitaire" />
+        <FileUploadField field="recu_paiement_taxe" label="Reçu de paiement de taxe" />
 
         <div className="bg-yellow-50 p-4 rounded-lg">
-          <h3 className="font-medium text-yellow-800 mb-2">Documents requis</h3>
-          <ul className="text-sm text-yellow-700 space-y-1">
-            <li>• Tous les documents doivent être lisibles et en bon état</li>
-            <li>• Les photocopies doivent être certifiées conformes</li>
-            <li>• Formats acceptés : PDF, JPG, PNG (maximum 10MB par fichier)</li>
-          </ul>
+          <h3 className="font-medium text-yellow-800 mb-2">Important</h3>
+          <p className="text-sm text-yellow-700">
+            Assurez-vous que tous les documents sont lisibles et au format PDF, JPG ou PNG.
+            La taille maximale par fichier est de 10MB.
+          </p>
         </div>
 
         <div className="flex space-x-4 pt-4">

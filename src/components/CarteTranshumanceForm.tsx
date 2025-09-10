@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import FormStep1 from './FormStep1';
 import TranshumanceStep2 from './TranshumanceStep2';
 import TranshumanceStep3 from './TranshumanceStep3';
-import StepIndicator from './StepIndicator';
 import SuccessModal from './SuccessModal';
 import Notification from './Notification';
 import { createCarteTranshumance } from '../services/transhumanceApi';
@@ -31,11 +30,7 @@ export default function CarteTranshumanceForm() {
     recu_paiement_taxe: null
   });
 
-  const steps = [
-    { number: 1, title: 'Informations personnelles' },
-    { number: 2, title: 'Informations de transhumance' },
-    { number: 3, title: 'Documents' }
-  ];
+
 
   const handleStep1Change = (data: any) => {
     setFormData(prev => ({ ...prev, ...data }));
@@ -97,10 +92,32 @@ export default function CarteTranshumanceForm() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <StepIndicator steps={steps} currentStep={currentStep} />
-      
-      <div className="mt-8">
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="max-w-2xl mx-auto">
+        {/* Indicateur de progression */}
+        <div className="mb-8">
+          <div className="flex items-center justify-center space-x-4">
+            {[1, 2, 3].map((step) => (
+              <div key={step} className="flex items-center">
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold
+                  ${currentStep >= step ? 'bg-blue-600 text-white' : 'bg-gray-300 text-gray-600'}
+                `}>
+                  {step}
+                </div>
+                {step < 3 && (
+                  <div className={`w-16 h-1 mx-2
+                    ${currentStep > step ? 'bg-blue-600' : 'bg-gray-300'}
+                  `} />
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="text-center mt-4 text-gray-600">
+            Étape {currentStep} sur 3
+          </div>
+        </div>
+
+        <div>
         {currentStep === 1 && (
           <FormStep1
             data={formData}
@@ -147,13 +164,14 @@ export default function CarteTranshumanceForm() {
         />
       )}
 
-      {notification && (
-        <Notification
-          type={notification.type}
-          message={notification.message}
-          onClose={() => setNotification(null)}
-        />
-      )}
+        {notification && (
+          <Notification
+            type={notification.type}
+            message={notification.message}
+            onClose={() => setNotification(null)}
+          />
+        )}
+      </div>
     </div>
   );
 }

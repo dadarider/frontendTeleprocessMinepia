@@ -117,13 +117,13 @@ export default function LaissezPasserForm() {
             {[1, 2, 3].map((step) => (
               <div key={step} className="flex items-center">
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold
-                  ${currentStep >= step ? 'bg-green-600 text-white' : 'bg-gray-300 text-gray-600'}
+                  ${currentStep >= step ? 'bg-blue-600 text-white' : 'bg-gray-300 text-gray-600'}
                 `}>
                   {step}
                 </div>
                 {step < 3 && (
                   <div className={`w-16 h-1 mx-2
-                    ${currentStep > step ? 'bg-green-600' : 'bg-gray-300'}
+                    ${currentStep > step ? 'bg-blue-600' : 'bg-gray-300'}
                   `} />
                 )}
               </div>
@@ -183,7 +183,7 @@ export default function LaissezPasserForm() {
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
             <div className="bg-white p-6 rounded-lg">
               <div className="flex items-center space-x-3">
-                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-green-600"></div>
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
                 <span>Envoi en cours...</span>
               </div>
             </div>
