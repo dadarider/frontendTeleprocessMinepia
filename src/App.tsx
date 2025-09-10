@@ -12,6 +12,7 @@ import Statistics from './components/Statistics';
 import { ArrowLeft } from 'lucide-react';
 import LaissezPasserForm from './components/LaissezPasserForm';
 import CertificatSanitaireForm from './components/CertificatSanitaireForm';
+import CarteTranshumanceForm from './components/CarteTranshumanceForm';
 
 interface Procedure {
   id: string;
@@ -117,6 +118,8 @@ function App() {
             </h1>
             {selectedProcedure?.id === '2' ? (
               <CertificatSanitaireForm />
+            ) : selectedProcedure?.id === '3' ? (
+              <CarteTranshumanceForm />
             ) : (
               <LaissezPasserForm />
             )}

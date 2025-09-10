@@ -1,0 +1,51 @@
+// Types pour la carte de transhumance du bétail
+
+export interface CarteTranshumanceData {
+  // Informations personnelles (étape 1)
+  nom: string;
+  prenom: string;
+  telephone: string;
+  email: string;
+  adresseComplete: string;
+  
+  // Informations spécifiques transhumance (étape 2)
+  proprietaire: string;
+  destination: string;
+  
+  // Documents requis (étape 3)
+  demande_timbree: File | null;
+  photocopie_cni_proprietaire: File | null;
+  photocopie_cni_berger: File | null;
+  certificat_sanitaire: File | null;
+  laisser_passer_sanitaire: File | null;
+  recu_paiement_taxe: File | null;
+  
+  // Champs automatiques
+  initiateur_id?: string;
+}
+
+export interface CarteTranshumanceResponse {
+  success: boolean;
+  reference?: string;
+  certificate_id?: number;
+  error?: string;
+  message?: string;
+}
+
+export interface CarteTranshumanceStatus {
+  id: number;
+  reference: string;
+  state: 'draft' | 'admin_check' | 'deep_check' | 'approved' | 'rejected';
+  date_demande: string;
+  proprietaire: string;
+  destination: string;
+  initiateur_name: string;
+  documents: {
+    demande_timbree?: string;
+    photocopie_cni_proprietaire?: string;
+    photocopie_cni_berger?: string;
+    certificat_sanitaire?: string;
+    laisser_passer_sanitaire?: string;
+    recu_paiement_taxe?: string;
+  };
+}
