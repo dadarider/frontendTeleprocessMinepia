@@ -21,17 +21,17 @@ const procedures: Procedure[] = [
   },
   {
     id: '2',
-    title: 'Procédure de soumission du dossier de Certification des appareils de traitements phytosanitaires',
+    title: 'procédure d\'obtention d\'un certificat sanitaire pour le bétail',
     icon: '📋'
   },
   {
     id: '3',
-    title: 'Procédure de soumission du dossier d\'homologation (d\'autorisation de mise sur le marché) des engrais et fertilisants',
+    title: 'procédure d\'obtention d\'un certificat de transhumance du bétail',
     icon: '📋'
   },
   {
     id: '4',
-    title: 'Demande de financement pour construction ou réhabilitation des infrastructures ou des routes communales',
+    title: 'procédure d\'Obtention d\'un permis de pêche artisanale',
     icon: '📋'
   },
   {
