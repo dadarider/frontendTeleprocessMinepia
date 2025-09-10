@@ -16,55 +16,96 @@ interface PermisPecheStep3Props {
 }
 
 export default function PermisPecheStep3({ data, onChange, onNext, onPrevious }: PermisPecheStep3Props) {
-  const [draggedOver, setDraggedOver] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState<string | null>(null);
 
-  const documents = [
-    {
-      key: 'stamped_request' as keyof PermisPecheStep3Data,
-      label: 'Demande timbrée',
-      description: 'Formulaire de demande officiel avec timbre fiscal'
-    },
-    {
-      key: 'photos' as keyof PermisPecheStep3Data,
-      label: 'Photos d\'identité 4x4',
-      description: 'Deux photos d\'identité récentes format 4x4'
-    },
-    {
-      key: 'fishing_gear_info' as keyof PermisPecheStep3Data,
-      label: 'Désignation des engins de pêche',
-      description: 'Liste détaillée des équipements de pêche utilisés'
-    },
-    {
-      key: 'boat_info' as keyof PermisPecheStep3Data,
-      label: 'Désignation des embarcations et zones',
-      description: 'Informations sur les bateaux et zones de pêche'
-    }
-  ];
-
-  const handleFileChange = (key: keyof PermisPecheStep3Data, file: File | null) => {
-    onChange({ ...data, [key]: file });
+  const handleFileUpload = (field: keyof PermisPecheStep3Data, file: File) => {
+    onChange({ ...data, [field]: file });
   };
 
-  const handleDrop = (e: React.DragEvent, key: keyof PermisPecheStep3Data) => {
+  const handleFileRemove = (field: keyof PermisPecheStep3Data) => {
+    onChange({ ...data, [field]: null });
+  };
+
+  const handleDrop = (e: React.DragEvent, field: keyof PermisPecheStep3Data) => {
     e.preventDefault();
-    setDraggedOver(null);
-    const files = Array.from(e.dataTransfer.files);
+    setDragOver(null);
+    const files = e.dataTransfer.files;
     if (files.length > 0) {
-      handleFileChange(key, files[0]);
+      handleFileUpload(field, files[0]);
     }
-  };
-
-  const handleDragOver = (e: React.DragEvent, key: string) => {
-    e.preventDefault();
-    setDraggedOver(key);
-  };
-
-  const handleDragLeave = () => {
-    setDraggedOver(null);
   };
 
   const isFormValid = () => {
-    return documents.every(doc => data[doc.key] !== null);
+    const requiredFields: (keyof PermisPecheStep3Data)[] = ['stamped_request', 'photos', 'fishing_gear_info', 'boat_info'];
+    return requiredFields.every(field => data[field] !== null);
+  };
+
+  const FileUploadField = ({ 
+    field, 
+    label, 
+    description 
+  }: { 
+    field: keyof PermisPecheStep3Data; 
+    label: string; 
+    description: string;
+  }) => {
+    const file = data[field];
+
+    return (
+      <div className="space-y-2">
+        <label className="block text-sm font-medium text-gray-700">
+          {label} <span className="text-red-500">*</span>
+        </label>
+        <p className="text-sm text-gray-600 mb-2">{description}</p>
+        
+        {!file ? (
+          <div
+            className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer
+              ${dragOver === field ? 'border-green-500 bg-green-50' : 'border-gray-300 hover:border-gray-400'}
+            `}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragOver(field);
+            }}
+            onDragLeave={() => setDragOver(null)}
+            onDrop={(e) => handleDrop(e, field)}
+            onClick={() => {
+              const input = document.createElement('input');
+              input.type = 'file';
+              input.accept = '.pdf,.jpg,.jpeg,.png';
+              input.onchange = (e) => {
+                const file = (e.target as HTMLInputElement).files?.[0];
+                if (file) handleFileUpload(field, file);
+              };
+              input.click();
+            }}
+          >
+            <Upload className="mx-auto h-8 w-8 text-gray-400 mb-2" />
+            <p className="text-sm text-gray-600">
+              Cliquez ou glissez-déposez votre fichier
+            </p>
+            <p className="text-xs text-gray-500 mt-1">
+              PDF, JPG, PNG (max 10MB)
+            </p>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg">
+            <div className="flex items-center space-x-2">
+              <CheckCircle className="h-5 w-5 text-green-600" />
+              <FileText className="h-5 w-5 text-gray-600" />
+              <span className="text-sm text-gray-700 truncate">{file.name}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleFileRemove(field)}
+              className="text-red-500 hover:text-red-700"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+      </div>
+    );
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -79,77 +120,36 @@ export default function PermisPecheStep3({ data, onChange, onNext, onPrevious }:
       <h2 className="text-xl font-semibold text-gray-800 mb-6">Documents requis</h2>
       
       <form onSubmit={handleSubmit} className="space-y-6">
-        {documents.map((doc) => (
-          <div key={doc.key} className="border-2 border-dashed border-gray-300 rounded-lg p-6">
-            <div className="flex items-start justify-between mb-4">
-              <div>
-                <h3 className="font-medium text-gray-800">{doc.label}</h3>
-                <p className="text-sm text-gray-600 mt-1">{doc.description}</p>
-              </div>
-              {data[doc.key] && (
-                <CheckCircle className="w-6 h-6 text-green-500 flex-shrink-0" />
-              )}
-            </div>
-
-            {data[doc.key] ? (
-              <div className="flex items-center justify-between bg-green-50 p-3 rounded-lg">
-                <div className="flex items-center space-x-3">
-                  <FileText className="w-5 h-5 text-green-600" />
-                  <span className="text-sm font-medium text-green-800">
-                    {data[doc.key]!.name}
-                  </span>
-                  <span className="text-xs text-green-600">
-                    ({(data[doc.key]!.size / 1024 / 1024).toFixed(2)} MB)
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleFileChange(doc.key, null)}
-                  className="text-red-500 hover:text-red-700"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            ) : (
-              <div
-                className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer
-                  ${draggedOver === doc.key 
-                    ? 'border-green-500 bg-green-50' 
-                    : 'border-gray-300 hover:border-gray-400'
-                  }`}
-                onDrop={(e) => handleDrop(e, doc.key)}
-                onDragOver={(e) => handleDragOver(e, doc.key)}
-                onDragLeave={handleDragLeave}
-                onClick={() => {
-                  const input = document.createElement('input');
-                  input.type = 'file';
-                  input.accept = '.pdf,.jpg,.jpeg,.png';
-                  input.onchange = (e) => {
-                    const file = (e.target as HTMLInputElement).files?.[0];
-                    if (file) handleFileChange(doc.key, file);
-                  };
-                  input.click();
-                }}
-              >
-                <Upload className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                <p className="text-sm text-gray-600">
-                  Cliquez ou glissez-déposez votre fichier ici
-                </p>
-                <p className="text-xs text-gray-500 mt-1">
-                  PDF, JPG, PNG (max 10MB)
-                </p>
-              </div>
-            )}
-          </div>
-        ))}
+        <FileUploadField 
+          field="stamped_request" 
+          label="Demande timbrée" 
+          description="Formulaire de demande officiel avec timbre fiscal"
+        />
+        
+        <FileUploadField 
+          field="photos" 
+          label="Photos d'identité 4x4" 
+          description="Deux photos d'identité récentes format 4x4"
+        />
+        
+        <FileUploadField 
+          field="fishing_gear_info" 
+          label="Désignation des engins de pêche" 
+          description="Liste détaillée des équipements de pêche utilisés"
+        />
+        
+        <FileUploadField 
+          field="boat_info" 
+          label="Désignation des embarcations et zones" 
+          description="Informations sur les bateaux et zones de pêche"
+        />
 
         <div className="bg-yellow-50 p-4 rounded-lg">
           <h3 className="font-medium text-yellow-800 mb-2">Important</h3>
-          <ul className="text-sm text-yellow-700 space-y-1">
-            <li>• Tous les documents doivent être lisibles et en bon état</li>
-            <li>• Les fichiers acceptés : PDF, JPG, PNG (maximum 10MB chacun)</li>
-            <li>• Assurez-vous que les informations sont complètes et exactes</li>
-          </ul>
+          <p className="text-sm text-yellow-700">
+            Assurez-vous que tous les documents sont lisibles et au format PDF, JPG ou PNG.
+            La taille maximale par fichier est de 10MB.
+          </p>
         </div>
 
         <div className="flex space-x-4 pt-4">
@@ -169,7 +169,7 @@ export default function PermisPecheStep3({ data, onChange, onNext, onPrevious }:
                 : 'bg-gray-400 cursor-not-allowed'
               }`}
           >
-            Soumettre la demande
+            Suivant
           </button>
         </div>
       </form>

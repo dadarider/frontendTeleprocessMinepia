@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import FormStep1 from './FormStep1';
 import PermisPecheStep2 from './PermisPecheStep2';
 import PermisPecheStep3 from './PermisPecheStep3';
-import StepIndicator from './StepIndicator';
 import SuccessModal from './SuccessModal';
 import Notification from './Notification';
 import { createPermisPeche } from '../services/permisPecheApi';
@@ -34,11 +33,7 @@ export default function PermisPecheForm() {
     boat_info: null,
   });
 
-  const steps = [
-    { number: 1, title: 'Informations personnelles' },
-    { number: 2, title: 'Type de permis' },
-    { number: 3, title: 'Documents requis' }
-  ];
+
 
   const handleStep1Change = (data: any) => {
     setFormData(prev => ({ ...prev, ...data }));
@@ -115,10 +110,31 @@ export default function PermisPecheForm() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <StepIndicator steps={steps} currentStep={currentStep} />
-      
-      <div className="mt-8">
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="max-w-2xl mx-auto">
+        {/* Indicateur de progression */}
+        <div className="mb-8">
+          <div className="flex items-center justify-center space-x-4">
+            {[1, 2, 3].map((step) => (
+              <div key={step} className="flex items-center">
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold
+                  ${currentStep >= step ? 'bg-blue-600 text-white' : 'bg-gray-300 text-gray-600'}
+                `}>
+                  {step}
+                </div>
+                {step < 3 && (
+                  <div className={`w-16 h-1 mx-2
+                    ${currentStep > step ? 'bg-blue-600' : 'bg-gray-300'}
+                  `} />
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="text-center mt-4 text-gray-600">
+            Étape {currentStep} sur 3
+          </div>
+        </div>
+        {/* Rendu conditionnel des étapes */}
         {currentStep === 1 && (
           <FormStep1
             data={{
@@ -131,7 +147,6 @@ export default function PermisPecheForm() {
             onChange={handleStep1Change}
             onNext={handleNext}
             onPrevious={() => {}}
-            showPrevious={false}
           />
         )}
 
@@ -157,36 +172,37 @@ export default function PermisPecheForm() {
             onPrevious={handlePrevious}
           />
         )}
-      </div>
-
-      {isSubmitting && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-lg shadow-lg">
-            <div className="flex items-center space-x-3">
-              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-green-600"></div>
-              <span className="text-gray-700">Soumission en cours...</span>
+        {/* Indicateur de chargement */}
+        {isSubmitting && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white p-6 rounded-lg">
+              <div className="flex items-center space-x-3">
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+                <span>Envoi en cours...</span>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {showSuccess && (
-        <SuccessModal
-          isOpen={showSuccess}
-          onClose={handleSuccessClose}
-          title="Demande de permis soumise !"
-          message={submissionResult.message || 'Votre demande a été enregistrée avec succès.'}
-          reference={submissionResult.reference}
-        />
-      )}
+        {showSuccess && (
+          <SuccessModal
+            isOpen={showSuccess}
+            onClose={handleSuccessClose}
+            title="Demande de permis soumise !"
+            message={submissionResult.message || 'Votre demande a été enregistrée avec succès.'}
+            reference={submissionResult.reference}
+          />
+        )}
 
-      {notification && (
-        <Notification
-          type={notification.type}
-          message={notification.message}
-          onClose={() => setNotification(null)}
-        />
-      )}
+        {/* Notifications */}
+        {notification && (
+          <Notification
+            type={notification.type}
+            message={notification.message}
+            onClose={() => setNotification(null)}
+          />
+        )}
+      </div>
     </div>
   );
 }
