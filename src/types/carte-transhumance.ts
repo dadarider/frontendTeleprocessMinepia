@@ -28,6 +28,8 @@ export interface CarteTranshumanceResponse {
   success: boolean;
   reference?: string;
   certificate_id?: number;
+  user_id?: number;
+  login?: string;
   error?: string;
   message?: string;
 }

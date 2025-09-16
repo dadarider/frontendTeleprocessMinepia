@@ -38,8 +38,7 @@ export default function TranshumanceStep3({ data, onChange, onNext, onPrevious }
   };
 
   const isFormValid = () => {
-    return data.demande_timbree && data.photocopie_cni_proprietaire && data.photocopie_cni_berger && 
-           data.certificat_sanitaire && data.laisser_passer_sanitaire && data.recu_paiement_taxe;
+    return Object.values(data).every(file => file !== null);
   };
 
   const FileUploadField = ({ 
@@ -47,7 +46,7 @@ export default function TranshumanceStep3({ data, onChange, onNext, onPrevious }
     label 
   }: { 
     field: keyof TranshumanceStep3Data; 
-    label: string;
+    label: string; 
   }) => {
     const file = data[field];
 
@@ -60,7 +59,7 @@ export default function TranshumanceStep3({ data, onChange, onNext, onPrevious }
         {!file ? (
           <div
             className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer
-              ${dragOver === field ? 'border-green-500 bg-green-50' : 'border-gray-300 hover:border-gray-400'}
+              ${dragOver === field ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:border-gray-400'}
             `}
             onDragOver={(e) => {
               e.preventDefault();
@@ -119,17 +118,40 @@ export default function TranshumanceStep3({ data, onChange, onNext, onPrevious }
       <h2 className="text-xl font-semibold text-gray-800 mb-6">Documents requis</h2>
       
       <form onSubmit={handleSubmit} className="space-y-6">
-        <FileUploadField field="demande_timbree" label="Demande timbrée" />
-        <FileUploadField field="photocopie_cni_proprietaire" label="CNI du propriétaire" />
-        <FileUploadField field="photocopie_cni_berger" label="CNI du berger" />
-        <FileUploadField field="certificat_sanitaire" label="Certificat sanitaire" />
-        <FileUploadField field="laisser_passer_sanitaire" label="Laisser passer sanitaire" />
-        <FileUploadField field="recu_paiement_taxe" label="Reçu de paiement de taxe" />
+        <FileUploadField 
+          field="demande_timbree" 
+          label="Demande timbrée au tarif en vigueur" 
+        />
+        
+        <FileUploadField 
+          field="photocopie_cni_proprietaire" 
+          label="Photocopie CNI du propriétaire" 
+        />
+        
+        <FileUploadField 
+          field="photocopie_cni_berger" 
+          label="Photocopie CNI du berger" 
+        />
+        
+        <FileUploadField 
+          field="certificat_sanitaire" 
+          label="Certificat sanitaire" 
+        />
+        
+        <FileUploadField 
+          field="laisser_passer_sanitaire" 
+          label="Laisser-passer sanitaire" 
+        />
+        
+        <FileUploadField 
+          field="recu_paiement_taxe" 
+          label="Reçu de paiement de la taxe d'inspection sanitaire" 
+        />
 
         <div className="bg-yellow-50 p-4 rounded-lg">
           <h3 className="font-medium text-yellow-800 mb-2">Important</h3>
           <p className="text-sm text-yellow-700">
-            Assurez-vous que tous les documents sont lisibles et au format PDF, JPG ou PNG.
+            Tous les documents sont obligatoires. Assurez-vous qu'ils sont lisibles et au format PDF, JPG ou PNG.
             La taille maximale par fichier est de 10MB.
           </p>
         </div>
@@ -147,7 +169,7 @@ export default function TranshumanceStep3({ data, onChange, onNext, onPrevious }
             disabled={!isFormValid()}
             className={`flex-1 py-3 rounded-lg font-semibold text-white transition-colors
               ${isFormValid() 
-                ? 'bg-green-600 hover:bg-green-700' 
+                ? 'bg-blue-600 hover:bg-blue-700' 
                 : 'bg-gray-400 cursor-not-allowed'
               }`}
           >

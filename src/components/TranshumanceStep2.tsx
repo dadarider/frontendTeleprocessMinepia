@@ -21,7 +21,7 @@ export default function TranshumanceStep2({ data, onChange, onNext, onPrevious }
   };
 
   const isFormValid = () => {
-    return data.proprietaire.trim() && data.destination.trim();
+    return data.proprietaire && data.destination;
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -40,38 +40,37 @@ export default function TranshumanceStep2({ data, onChange, onNext, onPrevious }
           <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
           <input
             type="text"
+            placeholder="Nom complet du propriétaire*"
             value={data.proprietaire}
             onChange={(e) => handleInputChange('proprietaire', e.target.value)}
             onFocus={() => setFocusedField('proprietaire')}
             onBlur={() => setFocusedField(null)}
-            placeholder="Nom du propriétaire du bétail*"
             className={`w-full pl-10 pr-4 py-3 border-2 rounded-lg focus:outline-none transition-colors
-              ${focusedField === 'proprietaire' || data.proprietaire ? 'border-green-500' : 'border-gray-300'}
+              ${focusedField === 'proprietaire' || data.proprietaire ? 'border-blue-500' : 'border-gray-300'}
             `}
             required
           />
         </div>
 
         <div className="relative">
-          <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-          <input
-            type="text"
+          <MapPin className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+          <textarea
+            placeholder="Destination de la transhumance*"
             value={data.destination}
             onChange={(e) => handleInputChange('destination', e.target.value)}
             onFocus={() => setFocusedField('destination')}
             onBlur={() => setFocusedField(null)}
-            placeholder="Destination de la transhumance*"
-            className={`w-full pl-10 pr-4 py-3 border-2 rounded-lg focus:outline-none transition-colors
-              ${focusedField === 'destination' || data.destination ? 'border-green-500' : 'border-gray-300'}
+            className={`w-full pl-10 pr-4 py-3 border-2 rounded-lg focus:outline-none transition-colors resize-none h-20
+              ${focusedField === 'destination' || data.destination ? 'border-blue-500' : 'border-gray-300'}
             `}
             required
           />
         </div>
 
-        <div className="bg-blue-50 p-4 rounded-lg">
-          <h3 className="font-medium text-blue-800 mb-2">Information</h3>
-          <p className="text-sm text-blue-700">
-            Veuillez indiquer le nom complet du propriétaire du bétail et la destination précise de la transhumance (région, département, commune).
+        <div className="bg-yellow-50 p-4 rounded-lg">
+          <h3 className="font-medium text-yellow-800 mb-2">Important</h3>
+          <p className="text-sm text-yellow-700">
+            Assurez-vous que les informations du propriétaire correspondent exactement à celles des documents officiels.
           </p>
         </div>
 
@@ -88,7 +87,7 @@ export default function TranshumanceStep2({ data, onChange, onNext, onPrevious }
             disabled={!isFormValid()}
             className={`flex-1 py-3 rounded-lg font-semibold text-white transition-colors
               ${isFormValid() 
-                ? 'bg-green-600 hover:bg-green-700' 
+                ? 'bg-blue-600 hover:bg-blue-700' 
                 : 'bg-gray-400 cursor-not-allowed'
               }`}
           >

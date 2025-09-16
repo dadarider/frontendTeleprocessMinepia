@@ -5,8 +5,7 @@ import { validateCarteTranshumance, validateFile } from '../utils/carteTranshuma
 
 // Fonction pour créer une demande de carte de transhumance
 export const createCarteTranshumance = async (
-  data: CarteTranshumanceData, 
-  initiateurId: string = '1'
+  data: CarteTranshumanceData
 ): Promise<CarteTranshumanceResponse> => {
   try {
     // Validation des données avant soumission
@@ -44,16 +43,14 @@ export const createCarteTranshumance = async (
     const formData = new FormData();
     
     // Mapper les données selon le modèle Odoo
-    formData.append('initiateur_id', initiateurId);
+    formData.append('nom', data.nom);
+    formData.append('email', data.email);
+    formData.append('mot_de_passe', data.mot_de_passe);
+    if (data.telephone) {
+      formData.append('telephone', data.telephone);
+    }
     formData.append('proprietaire', data.proprietaire);
     formData.append('destination', data.destination);
-    
-    // Informations personnelles
-    formData.append('nom', data.nom);
-    formData.append('prenom', data.prenom);
-    formData.append('telephone', data.telephone);
-    formData.append('email', data.email);
-    formData.append('adresse_complete', data.adresseComplete);
     
     // Documents requis selon le modèle Odoo
     if (data.demande_timbree) {

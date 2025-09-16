@@ -1,5 +1,7 @@
 import React from 'react';
-import { ChevronDown, Globe } from 'lucide-react';
+import { ChevronDown, Globe, LogOut } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
 
 interface Procedure {
   id: string;
@@ -21,6 +23,14 @@ const Header: React.FC<HeaderProps> = ({
   // setActiveView,
   onProcedureClick
 }) => {
+  const navigate = useNavigate();
+  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  
+  const handleLogout = () => {
+    localStorage.removeItem('isAuthenticated');
+    localStorage.removeItem('user');
+    navigate('/connexion');
+  };
   const procedures = [
     'Obtenir un laisser passer pour le commerce du bétail',
     'Procédure de soumission du dossier de Certification des appareils de traitements phytosanitaires',
@@ -49,7 +59,7 @@ const Header: React.FC<HeaderProps> = ({
               </div>
               <div className="text-xs text-gray-600 flex space-x-2">
                 <img src="https://images.pexels.com/photos/6077326/pexels-photo-6077326.jpeg?auto=compress&cs=tinysrgb&w=50&h=50&fit=crop" alt="Ministère" className="h-10 w-10 rounded" />
-                <div>Ministère de l'Agriculture et du <br /> Développement Rural</div>
+                <div>Ministère de l'Élevage, des <br /> Pêches et des Industries Animales</div>
               </div>
               <div className="text-xs text-gray-600 flex space-x-2">
                 <img src="https://images.pexels.com/photos/6077326/pexels-photo-6077326.jpeg?auto=compress&cs=tinysrgb&w=50&h=50&fit=crop" alt="Ministère" className="h-10 w-10 rounded" />
@@ -124,8 +134,18 @@ const Header: React.FC<HeaderProps> = ({
                   <option>English</option>
                 </select>
               </div>
-              <div className="h-8 w-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-medium">
-                AB
+              <div className="flex items-center space-x-2">
+                <div className="h-8 w-8 rounded-full flex items-center justify-center text-white text-sm font-medium" style={{backgroundColor: '#1e40af'}}>
+                  {user?.name?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || 'U'}
+                </div>
+                <span className="text-sm text-gray-700">{user?.name || user?.email?.split('@')[0] || 'Utilisateur'}</span>
+                <button
+                  onClick={handleLogout}
+                  className="p-1 text-gray-600 hover:text-red-600 transition-colors"
+                  title="Se déconnecter"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
               </div>
             </div>
           </div>

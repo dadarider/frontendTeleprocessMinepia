@@ -1,25 +1,40 @@
 import React, { useState } from 'react';
-import FormStep1 from './FormStep1';
+import TranshumanceStep1 from './TranshumanceStep1';
 import TranshumanceStep2 from './TranshumanceStep2';
 import TranshumanceStep3 from './TranshumanceStep3';
-import SuccessModal from './SuccessModal';
 import Notification from './Notification';
-import { createCarteTranshumance } from '../services/transhumanceApi';
-import { CarteTranshumanceData } from '../types/carte-transhumance';
+import { createCarteTranshumance, CarteTranshumanceData } from '../services/carteTranshumanceApi';
+
+interface TranshumanceFormData {
+  // Étape 1 - Authentification
+  nom: string;
+  email: string;
+  mot_de_passe: string;
+  telephone?: string;
+  
+  // Étape 2 - Informations transhumance
+  proprietaire: string;
+  destination: string;
+  
+  // Étape 3 - Documents requis
+  demande_timbree: File | null;
+  photocopie_cni_proprietaire: File | null;
+  photocopie_cni_berger: File | null;
+  certificat_sanitaire: File | null;
+  laisser_passer_sanitaire: File | null;
+  recu_paiement_taxe: File | null;
+}
 
 export default function CarteTranshumanceForm() {
   const [currentStep, setCurrentStep] = useState(1);
-  const [showSuccess, setShowSuccess] = useState(false);
-  const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [reference, setReference] = useState('');
-
-  const [formData, setFormData] = useState<CarteTranshumanceData>({
+  const [notification, setNotification] = useState<{type: 'success' | 'error', message: string} | null>(null);
+  
+  const [formData, setFormData] = useState<TranshumanceFormData>({
     nom: '',
-    prenom: '',
-    telephone: '',
     email: '',
-    adresseComplete: '',
+    mot_de_passe: '',
+    telephone: '',
     proprietaire: '',
     destination: '',
     demande_timbree: null,
@@ -27,74 +42,52 @@ export default function CarteTranshumanceForm() {
     photocopie_cni_berger: null,
     certificat_sanitaire: null,
     laisser_passer_sanitaire: null,
-    recu_paiement_taxe: null
+    recu_paiement_taxe: null,
   });
 
-
-
-  const handleStep1Change = (data: any) => {
+  const handleFormDataChange = (data: Partial<TranshumanceFormData>) => {
     setFormData(prev => ({ ...prev, ...data }));
   };
 
-  const handleStep2Change = (data: any) => {
-    setFormData(prev => ({ ...prev, ...data }));
-  };
+  const nextStep = () => setCurrentStep(prev => prev + 1);
+  const prevStep = () => setCurrentStep(prev => prev - 1);
 
-  const handleStep3Change = (data: any) => {
-    setFormData(prev => ({ ...prev, ...data }));
-  };
-
-  const handleNext = () => {
-    setCurrentStep(prev => Math.min(prev + 1, 3));
-  };
-
-  const handlePrevious = () => {
-    setCurrentStep(prev => Math.max(prev - 1, 1));
-  };
-
-  const handleSubmit = async () => {
+  const handleFinalSubmit = async () => {
     setIsSubmitting(true);
     try {
-      const result = await createCarteTranshumance(formData);
-      
-      if (result.success) {
-        setReference(result.reference || '');
-        setShowSuccess(true);
-        setNotification({ type: 'success', message: 'Demande soumise avec succès!' });
+      const result = await createCarteTranshumance(formData as CarteTranshumanceData);
+      if (result?.success) {
+        setNotification({
+          type: 'success',
+          message: `Demande de carte de transhumance créée avec succès! Référence: ${result.reference}`
+        });
+        setCurrentStep(1);
+        setFormData({
+          nom: '', email: '', mot_de_passe: '', telephone: '',
+          proprietaire: '', destination: '',
+          demande_timbree: null, photocopie_cni_proprietaire: null,
+          photocopie_cni_berger: null, certificat_sanitaire: null,
+          laisser_passer_sanitaire: null, recu_paiement_taxe: null,
+        });
       } else {
-        setNotification({ type: 'error', message: result.error || 'Erreur lors de la soumission' });
+        setNotification({
+          type: 'error',
+          message: `Erreur: ${result?.error || 'Erreur inconnue'}`
+        });
       }
     } catch (error) {
-      setNotification({ type: 'error', message: 'Erreur de connexion au serveur' });
+      setNotification({
+        type: 'error',
+        message: `Erreur de connexion: ${error}`
+      });
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleSuccessClose = () => {
-    setShowSuccess(false);
-    setCurrentStep(1);
-    setFormData({
-      nom: '',
-      prenom: '',
-      telephone: '',
-      email: '',
-      adresseComplete: '',
-      proprietaire: '',
-      destination: '',
-      demande_timbree: null,
-      photocopie_cni_proprietaire: null,
-      photocopie_cni_berger: null,
-      certificat_sanitaire: null,
-      laisser_passer_sanitaire: null,
-      recu_paiement_taxe: null
-    });
-  };
-
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-2xl mx-auto">
-        {/* Indicateur de progression */}
         <div className="mb-8">
           <div className="flex items-center justify-center space-x-4">
             {[1, 2, 3].map((step) => (
@@ -117,52 +110,58 @@ export default function CarteTranshumanceForm() {
           </div>
         </div>
 
-        <div>
         {currentStep === 1 && (
-          <FormStep1
-            data={formData}
-            onChange={handleStep1Change}
-            onNext={handleNext}
+          <TranshumanceStep1
+            data={{
+              nom: formData.nom,
+              email: formData.email,
+              mot_de_passe: formData.mot_de_passe,
+              telephone: formData.telephone,
+            }}
+            onChange={handleFormDataChange}
+            onNext={nextStep}
+            onPrevious={() => {}}
           />
         )}
-        
+
         {currentStep === 2 && (
           <TranshumanceStep2
-            data={formData}
-            onChange={handleStep2Change}
-            onNext={handleNext}
-            onPrevious={handlePrevious}
+            data={{
+              proprietaire: formData.proprietaire,
+              destination: formData.destination,
+            }}
+            onChange={handleFormDataChange}
+            onNext={nextStep}
+            onPrevious={prevStep}
           />
         )}
-        
+
         {currentStep === 3 && (
           <TranshumanceStep3
-            data={formData}
-            onChange={handleStep3Change}
-            onNext={handleSubmit}
-            onPrevious={handlePrevious}
+            data={{
+              demande_timbree: formData.demande_timbree,
+              photocopie_cni_proprietaire: formData.photocopie_cni_proprietaire,
+              photocopie_cni_berger: formData.photocopie_cni_berger,
+              certificat_sanitaire: formData.certificat_sanitaire,
+              laisser_passer_sanitaire: formData.laisser_passer_sanitaire,
+              recu_paiement_taxe: formData.recu_paiement_taxe,
+            }}
+            onChange={handleFormDataChange}
+            onNext={handleFinalSubmit}
+            onPrevious={prevStep}
           />
         )}
-      </div>
 
-      {isSubmitting && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded-lg">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto"></div>
-            <p className="mt-4 text-center">Soumission en cours...</p>
+        {isSubmitting && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white p-6 rounded-lg">
+              <div className="flex items-center space-x-3">
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+                <span>Envoi en cours...</span>
+              </div>
+            </div>
           </div>
-        </div>
-      )}
-
-      {showSuccess && (
-        <SuccessModal
-          isOpen={showSuccess}
-          onClose={handleSuccessClose}
-          reference={reference}
-          title="Demande de carte de transhumance soumise"
-          message="Votre demande a été enregistrée avec succès. Vous recevrez une notification par email concernant le suivi de votre dossier."
-        />
-      )}
+        )}
 
         {notification && (
           <Notification
